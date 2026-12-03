@@ -13,7 +13,7 @@
         <div>
           <p class="eyebrow">AI STUDY HELPER</p>
           <h1>Cài đặt trợ lý</h1>
-          <p class="subtitle">Kết nối Gemini và chọn model phù hợp cho việc phân tích bài học.</p>
+          <p class="subtitle">Kết nối Gemini hoặc Groq (miễn phí) để phân tích bài học.</p>
         </div>
       </header>
 
@@ -51,11 +51,24 @@
         <small>Nếu model đang dùng bị quota, quá tải hoặc không còn khả dụng, extension sẽ tự thử model Gemini khác.</small>
       </section>
 
+      <section class="settings-card">
+        <div class="section-heading">
+          <span class="step">3</span>
+          <div>
+            <h2>Groq API (dự phòng miễn phí)</h2>
+            <p>Dùng khi Gemini hết quota hoặc lỗi. Chỉ nhập Groq nếu muốn bỏ Gemini.</p>
+          </div>
+          <a class="help-link" href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Lấy API key ↗</a>
+        </div>
+        <label for="groqApiKey">Groq API key</label>
+        <input id="groqApiKey" type="password" autocomplete="off" placeholder="Dán API key từ console.groq.com">
+      </section>
+
       <div id="status" class="status" role="status"></div>
 
       <footer class="actions">
         <button id="save" class="primary" type="button">Lưu cài đặt</button>
-        <button id="clear" class="danger" type="button">Xóa API key</button>
+        <button id="clear" class="danger" type="button">Xóa tất cả API key</button>
         <span class="security-note">🔒 Không chia sẻ API key với người khác</span>
       </footer>
     </main>

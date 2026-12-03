@@ -1,4 +1,5 @@
 const apiKeyInput = document.querySelector("#apiKey");
+const groqKeyInput = document.querySelector("#groqApiKey");
 const modelInput = document.querySelector("#model");
 const status = document.querySelector("#status");
 const refreshButton = document.querySelector("#refreshModels");
@@ -15,8 +16,9 @@ toggleKeyButton.addEventListener("click", () => {
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const saved = await chrome.storage.local.get(["geminiApiKey", "geminiModel"]);
+  const saved = await chrome.storage.local.get(["geminiApiKey", "geminiModel", "groqApiKey"]);
   apiKeyInput.value = saved.geminiApiKey || "";
+  groqKeyInput.value = saved.groqApiKey || "";
   if (!saved.geminiApiKey) {
     resetModelPicker("Nhập API key để tải model");
     return;
@@ -37,6 +39,17 @@ apiKeyInput.addEventListener("input", () => {
   status.textContent = "Sẽ tự động kiểm tra API key và tải model…";
   inputTimer = setTimeout(() => loadAndSelectBestModel(apiKey, true), 800);
 });
+
+groqKeyInput.addEventListener("change", async () => {
+  await saveGroqKey();
+  status.textContent = groqKeyInput.value.trim() ? "Đã lưu Groq API key." : "Đã xóa Groq API key.";
+});
+
+async function saveGroqKey() {
+  const groqApiKey = groqKeyInput.value.trim();
+  if (groqApiKey) await chrome.storage.local.set({ groqApiKey });
+  else await chrome.storage.local.remove("groqApiKey");
+}
 
 refreshButton.addEventListener("click", () => {
   loadAndSelectBestModel(apiKeyInput.value.trim(), true);
@@ -128,8 +141,9 @@ function resetModelPicker(label) {
 document.querySelector("#save").addEventListener("click", async () => {
   const geminiApiKey = apiKeyInput.value.trim();
   const geminiModel = modelInput.value;
+  await saveGroqKey();
   if (!geminiApiKey) {
-    status.textContent = "Hãy nhập API key.";
+    status.textContent = groqKeyInput.value.trim() ? "Đã lưu Groq API key." : "Hãy nhập Gemini hoặc Groq API key.";
     return;
   }
   if (!geminiModel) {
@@ -144,8 +158,9 @@ document.querySelector("#save").addEventListener("click", async () => {
 document.querySelector("#clear").addEventListener("click", async () => {
   clearTimeout(inputTimer);
   loadSequence += 1;
-  await chrome.storage.local.remove(["geminiApiKey", "geminiModel"]);
+  await chrome.storage.local.remove(["geminiApiKey", "geminiModel", "groqApiKey"]);
   apiKeyInput.value = "";
+  groqKeyInput.value = "";
   resetModelPicker("Nhập API key để tải model");
   status.textContent = "Đã xóa API key và model.";
 });

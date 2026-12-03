@@ -4,15 +4,17 @@ const status = document.querySelector("#status");
 const apiState = document.querySelector("#apiState");
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const { geminiApiKey, geminiModel } = await chrome.storage.local.get(["geminiApiKey", "geminiModel"]);
-  if (geminiApiKey && geminiModel) {
+  const { geminiApiKey, geminiModel, groqApiKey } =
+    await chrome.storage.local.get(["geminiApiKey", "geminiModel", "groqApiKey"]);
+  const providers = [geminiApiKey && geminiModel, groqApiKey && "Groq"].filter(Boolean);
+  if (providers.length) {
     apiState.className = "api-state ready";
-    apiState.lastElementChild.textContent = `Sẵn sàng · ${geminiModel}`;
+    apiState.lastElementChild.textContent = `Sẵn sàng · ${providers.join(" + ")}`;
     analyzeButton.disabled = false;
     return;
   }
   apiState.className = "api-state missing";
-  apiState.lastElementChild.textContent = "Chưa cấu hình Gemini API";
+  apiState.lastElementChild.textContent = "Chưa cấu hình API key";
 });
 
 settingsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());
